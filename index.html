@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Op-Amp Animation</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 20px;
+}
+
+.card {
+  background: #1e293b;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+canvas {
+  background: #020617;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<h1>Op-Amp Circuit Animations</h1>
+
+<div class="container">
+  <div class="card">
+    <h3>Inverting Amplifier</h3>
+    <canvas id="inv" width="300" height="150"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Non-Inverting Amplifier</h3>
+    <canvas id="noninv" width="300" height="150"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Integrator</h3>
+    <canvas id="int" width="300" height="150"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Differentiator</h3>
+    <canvas id="diff" width="300" height="150"></canvas>
+  </div>
+</div>
+
+<script>
+function drawWave(canvasId, type) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext("2d");
+  let t = 0;
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x++) {
+      let input = Math.sin((x + t) * 0.05);
+
+      let output;
+
+      switch(type) {
+        case "inverting":
+          output = -input;
+          break;
+
+        case "noninverting":
+          output = input;
+          break;
+
+        case "integrator":
+          output = Math.cos((x + t) * 0.05); // integral of sin
+          break;
+
+        case "differentiator":
+          output = Math.cos((x + t) * 0.05); // derivative of sin
+          break;
+      }
+
+      let y = canvas.height/2 + output * 40;
+
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // draw input wave (reference)
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x++) {
+      let input = Math.sin((x + t) * 0.05);
+      let y = canvas.height/2 + input * 40;
+
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    ctx.strokeStyle = "#ef4444";
+    ctx.stroke();
+
+    t += 2;
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+
+drawWave("inv", "inverting");
+drawWave("noninv", "noninverting");
+drawWave("int", "integrator");
+drawWave("diff", "differentiator");
+</script>
+
+</body>
+</html>
